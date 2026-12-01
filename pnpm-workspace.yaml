@@ -31,6 +31,7 @@ catalogs:
     unplugin-vue: ^8
     vite: ^8
     vue: ^3
+    motion-v: "^2.13.0"
 
 patchedDependencies:
   "@vue/repl": patches/@vue__repl.patch

@@ -34,6 +34,8 @@
     "bump:switch": "pnpm -C packages/components/switch run bump",
     "create:tmp": "heroui-vue-create",
     "pub:view": "pnpm publish -r --dry-run --registry=https://registry.npmjs.org/",
+    "build:tooltip": "pnpm --filter \"./packages/components/tooltip\" build",
+    "bump:tooltip": "pnpm -C packages/components/tooltip run bump",
     "build:user": "pnpm --filter \"./packages/components/user\" build",
     "bump:user": "pnpm -C packages/components/user run bump"
   },
