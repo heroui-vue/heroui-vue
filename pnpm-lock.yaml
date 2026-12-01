@@ -185,6 +185,9 @@ catalogs:
     '@vueuse/core':
       specifier: ^13.9.0
       version: 13.9.0
+    motion-v:
+      specifier: ^2.13.0
+      version: 2.13.0
     tailwindcss:
       specifier: ^4.3.3
       version: 4.3.5
@@ -335,6 +338,9 @@ importers:
       '@heroui-vue/switch':
         specifier: workspace:*
         version: link:../packages/components/switch
+      '@heroui-vue/tooltip':
+        specifier: workspace:*
+        version: link:../packages/components/tooltip
       '@heroui-vue/user':
         specifier: workspace:*
         version: link:../packages/components/user
@@ -534,6 +540,34 @@ importers:
         specifier: catalog:prod
         version: 3.5.46(typescript@6.0.3)
 
+  packages/components/tooltip:
+    dependencies:
+      '@floating-ui/vue':
+        specifier: ^2.0.1
+        version: 2.0.1(vue@3.5.46(typescript@6.0.3))
+      motion-v:
+        specifier: ^2.13.0
+        version: 2.13.0(@vueuse/core@13.9.0(vue@3.5.46(typescript@6.0.3)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.46(typescript@6.0.3))
+    devDependencies:
+      '@heroui-vue/icon':
+        specifier: workspace:*
+        version: link:../../icon
+      '@heroui-vue/shared':
+        specifier: workspace:*
+        version: link:../../shared
+      '@heroui/theme':
+        specifier: catalog:prod
+        version: 2.4.26(tailwindcss@4.3.5)
+      '@vueuse/core':
+        specifier: catalog:prod
+        version: 13.9.0(vue@3.5.46(typescript@6.0.3))
+      unplugin-vue:
+        specifier: catalog:prod
+        version: 8.0.1(@types/node@22.20.5)(jiti@2.7.0)(rolldown@1.3.3)(rollup@4.68.8)(vue@3.5.46(typescript@6.0.3))(yaml@2.9.1)
+      vue:
+        specifier: catalog:prod
+        version: 3.5.46(typescript@6.0.3)
+
   packages/components/user:
     devDependencies:
       '@heroui-vue/avatar':
@@ -558,24 +592,6 @@ importers:
         specifier: catalog:prod
         version: 3.5.46(typescript@6.0.3)
 
-  packages/components/tooltip:
-    devDependencies:
-      '@heroui-vue/icon':
-        specifier: workspace:*
-        version: link:../../icon
-      '@heroui-vue/shared':
-        specifier: workspace:*
-        version: link:../../shared
-      '@heroui/theme':
-        specifier: catalog:prod
-        version: 2.4.26(tailwindcss@4.3.3)
-      unplugin-vue:
-        specifier: catalog:prod
-        version: 8.0.1(@types/node@22.20.5)(jiti@2.7.0)(rolldown@1.2.16)(rollup@4.67.3)(vue@3.5.44(typescript@6.0.3))(yaml@2.9.1)
-      vue:
-        specifier: catalog:prod
-        version: 3.5.44(typescript@6.0.3)
-
   packages/core:
     devDependencies:
       '@heroui-vue/alert':
@@ -596,12 +612,12 @@ importers:
       '@heroui-vue/link':
         specifier: workspace:*
         version: link:../components/link
-      '@heroui-vue/tooltip':
-        specifier: workspace:*
-        version: link:../components/tooltip
       '@heroui-vue/switch':
         specifier: workspace:*
         version: link:../components/switch
+      '@heroui-vue/tooltip':
+        specifier: workspace:*
+        version: link:../components/tooltip
       '@heroui-vue/user':
         specifier: workspace:*
         version: link:../components/user
@@ -647,6 +663,9 @@ importers:
       '@vueuse/core':
         specifier: catalog:prod
         version: 13.9.0(vue@3.5.46(typescript@6.0.3))
+      motion-v:
+        specifier: catalog:prod
+        version: 2.13.0(@vueuse/core@13.9.0(vue@3.5.46(typescript@6.0.3)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.46(typescript@6.0.3))
       vue:
         specifier: catalog:prod
         version: 3.5.46(typescript@6.0.3)
@@ -915,6 +934,20 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@floating-ui/core@1.8.0':
+    resolution: {integrity: sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ==}
+
+  '@floating-ui/dom@1.8.0':
+    resolution: {integrity: sha512-yXSrzeHZBTZadLOlfyhCkJHNeLJnHRnRInwdZ40L7ZiaAtrBwoYlsDrX3v5zB1Utk7CLfzcOVnVVWoXEky7Ceg==}
+
+  '@floating-ui/utils@0.2.12':
+    resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@floating-ui/vue@2.0.1':
+    resolution: {integrity: sha512-043dyEKD9TDSfz080YH2vobubgg+NIo/9Fw4RAl7sEMpD8Am1DNrrSTl/GpMBjyGHoD/FbJY2QLawY+HSQsEIA==}
+    peerDependencies:
+      vue: '>=3.3.0'
 
   '@formatjs/ecma402-abstract@2.3.6':
     resolution: {integrity: sha512-HJnTFeRM2kVFVr5gr5kH1XP6K0JcJtE7Lzvtr3FS/so5f1kpsqqqxy5JF+FRaO6H2qmcMfAUIox7AJteieRtVw==}
@@ -4023,6 +4056,9 @@ packages:
   hast-util-whitespace@3.0.0:
     resolution: {integrity: sha512-88JUN06ipLwsnv+dVn+OIYOvAuvBMy/Qoi6O7mQHxdPXpjy+Cd6xRkWwux7DKO+4sYILtLBRIKgsdpS2gQc7qw==}
 
+  hey-listen@1.0.8:
+    resolution: {integrity: sha512-COpmrF2NOg4TBWUJ5UVyaCU2A88wEMkUPK4hNqyCkqHbxT92BbvfjoSozkAIIm6XhicGlJHhFdullInrdhwU8Q==}
+
   hookable@5.5.3:
     resolution: {integrity: sha512-Yc+BQe8SvoXH1643Qez1zqLRmbA5rCL+sSmk6TVos0LWVfNIB7PGncdlId77WzLGSIB5KaWgTaNTs2lNVEI6VQ==}
 
@@ -4272,6 +4308,12 @@ packages:
 
   motion-utils@14.7.0:
     resolution: {integrity: sha512-woO0/Nb7ys75f94fjvQi/6leiHGvZUYkeHUPEZ3vxsV+9OpEVhkxp01x8MlRwX0zt31EqgXsKDAoBoJLC148Tw==}
+
+  motion-v@2.13.0:
+    resolution: {integrity: sha512-FYP6tpjwGcfE2SPDjR+vIBjeYfinDYhcuN/63oY7SgUYjEDIzbr8W9u0M7T74UxJrB508nP7m1Kvc08JYaC0rw==}
+    peerDependencies:
+      '@vueuse/core': '>=10.0.0'
+      vue: '>=3.0.0'
 
   mrmime@2.0.1:
     resolution: {integrity: sha512-Y3wQdFg2Va6etvQ5I82yUhGdsKrcYox6p7FfL1LbK2J4V01F9TGlepTIhnK24t7koZibmg82KGglhA1XK5IsLQ==}
@@ -5397,6 +5439,23 @@ snapshots:
 
   '@esbuild/win32-x64@0.25.12':
     optional: true
+
+  '@floating-ui/core@1.8.0':
+    dependencies:
+      '@floating-ui/utils': 0.2.12
+
+  '@floating-ui/dom@1.8.0':
+    dependencies:
+      '@floating-ui/core': 1.8.0
+      '@floating-ui/utils': 0.2.12
+
+  '@floating-ui/utils@0.2.12': {}
+
+  '@floating-ui/vue@2.0.1(vue@3.5.46(typescript@6.0.3))':
+    dependencies:
+      '@floating-ui/dom': 1.8.0
+      '@floating-ui/utils': 0.2.12
+      vue: 3.5.46(typescript@6.0.3)
 
   '@formatjs/ecma402-abstract@2.3.6':
     dependencies:
@@ -9047,6 +9106,8 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.5
 
+  hey-listen@1.0.8: {}
+
   hookable@5.5.3: {}
 
   hookable@6.1.2: {}
@@ -9261,6 +9322,19 @@ snapshots:
       motion-utils: 14.7.0
 
   motion-utils@14.7.0: {}
+
+  motion-v@2.13.0(@vueuse/core@13.9.0(vue@3.5.46(typescript@6.0.3)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.46(typescript@6.0.3)):
+    dependencies:
+      '@vueuse/core': 13.9.0(vue@3.5.46(typescript@6.0.3))
+      framer-motion: 14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      hey-listen: 1.0.8
+      motion-dom: 14.14.0
+      motion-utils: 14.7.0
+      vue: 3.5.46(typescript@6.0.3)
+    transitivePeerDependencies:
+      - react
+      - react-dom
+      - remix
 
   mrmime@2.0.1: {}
 
