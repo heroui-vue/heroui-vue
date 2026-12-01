@@ -1,53 +1,57 @@
+import { ref, watchEffect, useId, h } from "vue";
+import { toReactive } from "@vueuse/core";
+import { useTooltipFloating } from "./useTooltipFloating";
 import {
-  computed,
-  getCurrentInstance,
-  onMounted,
-  onScopeDispose,
-  ref,
-  toValue,
-  useId,
-  watch,
-} from "vue";
+  mapPropsVariants,
+  toRefsWithDefault,
+  toDataAttr,
+  mergeClassProps,
+  tryUseAttrs,
+  tryUseSlots,
+  cloneValidVnode,
+  isValidVNode,
+} from "@heroui-vue/shared";
 import { popover } from "@heroui/theme";
-import { getTooltipPosition } from "./position";
-import type { CSSProperties, HTMLAttributes, MaybeRef, Ref, TransitionProps } from "vue";
-import type { PopoverVariantProps, SlotsToClasses } from "@heroui/theme";
-import type { HeroUIVueBaseProps, ToComputedRefs } from "@heroui-vue/shared";
-import type { TooltipPlacement } from "./position";
+import type { Placement } from "./useTooltipFloating";
+import type { MaybeRef, Ref, ToRefs, VNode, StyleValue } from "vue";
+import type {} from "@vueuse/core";
+import type { PopoverVariantProps } from "@heroui/theme";
+import type {
+  HeroUIVueBaseProps,
+  AriaLabelingProps,
+  DOMProps,
+  AriaOverlayProps,
+  BaseProps,
+} from "@heroui-vue/shared";
 
-interface TooltipGroup {
-  close?: () => void;
-  warmUntil: number;
-}
-const groups = new WeakMap<Document, TooltipGroup>();
+// interface TooltipGroup {
+//   close?: () => void;
+//   warmUntil: number;
+// }
+// const groups = new WeakMap<Document, TooltipGroup>();
 
-namespace Props {
-  export interface Option extends HeroUIVueBaseProps {
-    /** Use the content slot for markup. */
+export namespace Props {
+  export interface Option
+    extends HeroUIVueBaseProps, AriaLabelingProps, DOMProps, AriaOverlayProps {
     content?: string;
-    isOpen?: boolean;
-    defaultOpen?: boolean;
     isDisabled?: boolean;
     delay?: number;
     closeDelay?: number;
-    trigger?: "focus";
-    placement?: TooltipPlacement;
+    trigger?: "focus" | "hover";
+    motionProps?: never;
+    portalContainer?: Element;
+    updatePositionDeps?: any[];
+    // classNames?: SlotsToClasses<"base" | "arrow" | "content">;
+    classNames?: { [key in "base" | "arrow" | "content"]?: string };
+    // isOpen?: boolean;
+    defaultOpen?: boolean;
+    showArrow?: boolean;
     offset?: number;
     crossOffset?: number;
-    containerPadding?: number;
     shouldFlip?: boolean;
-    showArrow?: boolean;
-    isDismissable?: boolean;
-    shouldCloseOnBlur?: boolean;
-    isKeyboardDismissDisabled?: boolean;
-    shouldCloseOnInteractOutside?: (element: HTMLElement) => boolean;
-    portalContainer?: Element | string;
-    updatePositionDeps?: unknown[];
-    /** Vue Transition classes and hooks, replacing React Framer Motion props. */
-    motionProps?: TransitionProps;
-    classNames?: SlotsToClasses<"base" | "arrow" | "content">;
+    placement?: Placement;
+    containerPadding?: number;
     onOpenChange?: (isOpen: boolean) => void;
-    "onUpdate:isOpen"?: (isOpen: boolean) => void;
     onClose?: () => void;
   }
   export interface Variant {
@@ -55,352 +59,253 @@ namespace Props {
     color?: PopoverVariantProps["color"];
     radius?: PopoverVariantProps["radius"];
     shadow?: PopoverVariantProps["shadow"];
+    backdrop?: PopoverVariantProps["backdrop"];
     triggerScaleOnOpen?: boolean;
     disableAnimation?: boolean;
+    isTriggerDisabled?: boolean;
   }
 }
 
-namespace Return {
-  export interface Option {
-    as: NonNullable<HeroUIVueBaseProps["as"]>;
-    content: string | undefined;
-    isOpen: boolean;
-    isMounted: boolean;
-    placement: TooltipPlacement;
-    portalContainer: Element | string;
-    disableAnimation: boolean;
-    motionProps: TransitionProps;
-    slots: ReturnType<typeof popover>;
-  }
+export namespace Return {
   export interface Slot {
-    triggerProps: HTMLAttributes;
-    tooltipProps: HTMLAttributes & Record<`data-${string}`, string | boolean | undefined>;
-    tooltipContentProps: HTMLAttributes & Record<`data-${string}`, string | boolean | undefined>;
-    positionStyle: CSSProperties;
+    triggerProps: BaseProps & {
+      "aria-describedby"?: string;
+    };
+    tooltipProps: BaseProps & {
+      "data-slot": "base";
+      "data-open"?: boolean;
+      "data-arrow"?: boolean;
+      "data-disabled"?: boolean;
+      "data-placement": string;
+      style: StyleValue;
+      id: string;
+    };
+    tooltipContentProps: BaseProps & {
+      "data-slot": "content";
+      "data-open"?: boolean;
+      "data-arrow"?: boolean;
+      "data-disabled"?: boolean;
+      "data-placement": string;
+    };
+    triggerContent: () => VNode | VNode[] | null | undefined;
+    content: () => VNode | VNode[] | null | undefined;
+  }
+  export interface Option {
+    isOpen: boolean;
   }
 }
 
 export type UseTooltipProps = Props.Option & Props.Variant;
-export type TooltipProps = UseTooltipProps;
-export type UseTooltipReturn = Return.Option &
-  Return.Slot & {
-    triggerRef: Ref<HTMLElement | null>;
-    overlayRef: Ref<HTMLElement | null>;
-    open: (immediate?: boolean) => void;
-    close: (immediate?: boolean) => void;
-    updatePosition: () => void;
-  };
+export type UseTooltipReturn = Return.Slot &
+  Return.Option &
+  Pick<
+    Props.Option & Props.Variant,
+    | "as"
+    | "showArrow"
+    | "portalContainer"
+    | "placement"
+    | "disableAnimation"
+    | "isDisabled"
+    | "motionProps"
+  >;
 export type UseTooltipSlot = "default" | "content";
-export type { TooltipPlacement } from "./position";
+export type UndefinedBoolPropKeys = "shouldFlip" | "shouldCloseOnBlur";
+
+export const getTransformOrigins = (
+  placement: Placement,
+): {
+  originX?: number;
+  originY?: number;
+} => {
+  const origins: Record<
+    Placement,
+    {
+      originX?: number;
+      originY?: number;
+    }
+  > = {
+    top: {
+      originY: 1,
+    },
+    bottom: {
+      originY: 0,
+    },
+    left: {
+      originX: 1,
+    },
+    right: {
+      originX: 0,
+    },
+    "top-start": {
+      originX: 0,
+      originY: 1,
+    },
+    "top-end": {
+      originX: 1,
+      originY: 1,
+    },
+    "bottom-start": {
+      originX: 0,
+      originY: 0,
+    },
+    "bottom-end": {
+      originX: 1,
+      originY: 0,
+    },
+    "right-start": {
+      originX: 0,
+      originY: 0,
+    },
+    "right-end": {
+      originX: 0,
+      originY: 1,
+    },
+    "left-start": {
+      originX: 1,
+      originY: 0,
+    },
+    "left-end": {
+      originX: 1,
+      originY: 1,
+    },
+  };
+
+  return origins?.[placement] || {};
+};
 
 export function useTooltip(
-  originalProps: MaybeRef<UseTooltipProps> = {},
-): ToComputedRefs<
-  UseTooltipReturn,
-  "triggerRef" | "overlayRef" | "open" | "close" | "updatePosition"
-> {
-  const props = computed(() => toValue(originalProps));
-  const id = useId();
-  const triggerRef = ref<HTMLElement | null>(null);
-  const overlayRef = ref<HTMLElement | null>(null);
-  const isMounted = ref(false);
-  const internalOpen = ref(!!props.value.defaultOpen);
-  const isOpen = computed(
-    () => !props.value.isDisabled && (props.value.isOpen ?? internalOpen.value),
-  );
-  const placement = ref<TooltipPlacement>(props.value.placement ?? "top");
-  const arrowPlacement = ref<TooltipPlacement>(placement.value);
-  const positionStyle = ref<CSSProperties>({
-    position: "fixed",
-    left: "0px",
-    top: "0px",
-    visibility: "hidden",
-    zIndex: 100000,
+  originalProps: MaybeRef<UseTooltipProps>,
+  triggerRef: Ref<HTMLElement | null | undefined>,
+  tooltipRef: Ref<HTMLElement | null | undefined>,
+): ToRefs<UseTooltipReturn> {
+  const props = toRefsWithDefault(toReactive(originalProps || {}), {
+    as: "div",
+    disableAnimation: false,
+    shouldFlip: true,
+    containerPadding: 12,
+    placement: "top",
+    delay: 0,
+    closeDelay: 500,
+    showArrow: false,
+    offset: 7,
+    crossOffset: 0,
+    shouldCloseOnBlur: true,
+    isKeyboardDismissDisabled: false,
+    updatePositionDeps: [],
+    radius: "md",
+    size: "md",
+    shadow: "sm",
   });
-  let openTimer: ReturnType<typeof setTimeout> | undefined;
-  let closeTimer: ReturnType<typeof setTimeout> | undefined;
-  let focused = false;
-  let dismissed = false;
-  let stopPositioning = () => {};
 
-  function clearTimers() {
-    clearTimeout(openTimer);
-    clearTimeout(closeTimer);
-    openTimer = closeTimer = undefined;
-  }
+  const {
+    open: isOpen,
+    floatingStyles,
+    placement,
+  } = useTooltipFloating(triggerRef, tooltipRef, {
+    trigger: props.trigger,
+    isDisabled: props.isDisabled?.value,
+    delay: props.delay.value,
+    closeDelay: props.closeDelay.value,
+    placement: props.placement.value,
+    offset: props.offset.value,
+  });
+  const tooltipId = useId();
+  const attrs = tryUseAttrs();
+  const { default: defaultSlot, content: contentSlot } = tryUseSlots<UseTooltipSlot[]>();
 
-  function group() {
-    const doc = triggerRef.value?.ownerDocument;
-    if (!doc) return;
-    let state = groups.get(doc);
-    if (!state) {
-      state = { warmUntil: 0 };
-      groups.set(doc, state);
-    }
-    return state;
-  }
+  const slots = ref() as Ref<ReturnType<typeof popover>>;
+  const triggerProps = ref() as Ref<UseTooltipReturn["triggerProps"]>;
+  const tooltipProps = ref() as Ref<UseTooltipReturn["tooltipProps"]>;
+  const tooltipContentProps = ref() as Ref<UseTooltipReturn["tooltipContentProps"]>;
+  const triggerContent = ref() as Ref<UseTooltipReturn["triggerContent"]>;
+  const content = ref() as Ref<UseTooltipReturn["triggerContent"]>;
 
-  function setOpen(value: boolean) {
-    if (value && props.value.isDisabled) return;
-    if (value === isOpen.value) return;
-    if (props.value.isOpen === undefined) internalOpen.value = value;
-    props.value["onUpdate:isOpen"]?.(value);
-    props.value.onOpenChange?.(value);
-    if (!value) props.value.onClose?.();
-  }
-
-  function open(immediate = false) {
-    clearTimers();
-    if (props.value.isDisabled || dismissed) return;
-    const state = group();
-    const delay =
-      immediate || isOpen.value || (state && state.warmUntil > Date.now())
-        ? 0
-        : Math.max(0, props.value.delay ?? 0);
-    if (!delay) setOpen(true);
-    else
-      openTimer = setTimeout(() => {
-        openTimer = undefined;
-        setOpen(true);
-      }, delay);
-  }
-
-  function close(immediate = false) {
-    clearTimers();
-    const delay = immediate ? 0 : Math.max(0, props.value.closeDelay ?? 500);
-    if (!delay) setOpen(false);
-    else
-      closeTimer = setTimeout(() => {
-        closeTimer = undefined;
-        setOpen(false);
-      }, delay);
-  }
-
-  function dismiss() {
-    dismissed = true;
-    close(true);
-  }
-
-  function updatePosition() {
-    const target = triggerRef.value;
-    const overlay = overlayRef.value;
-    if (!isOpen.value || !target || !overlay || !target.ownerDocument.defaultView) return;
-    const padding = Math.max(0, props.value.containerPadding ?? 12);
-    const win = target.ownerDocument.defaultView;
-    // Constrain before measuring so text wraps inside the available viewport.
-    const maxWidth = Math.max(0, (win.visualViewport?.width ?? win.innerWidth) - padding * 2);
-    overlay.style.maxWidth = `${maxWidth}px`;
-    const result = getTooltipPosition(target, overlay, {
-      placement: props.value.placement ?? "top",
-      offset: (props.value.offset ?? 7) + (props.value.showArrow ? 3 : 0),
-      crossOffset: props.value.crossOffset ?? 0,
-      containerPadding: padding,
-      shouldFlip: props.value.shouldFlip ?? true,
+  // slots
+  watchEffect(() => {
+    const [, variantProps] = mapPropsVariants(toReactive(originalProps || {}), popover.variantKeys);
+    const { disableAnimation, radius, size, shadow } = toReactive(props);
+    slots.value = popover({
+      ...variantProps,
+      disableAnimation,
+      radius,
+      size,
+      shadow,
     });
-    placement.value = result.placement;
-    arrowPlacement.value = result.arrowPlacement;
-    positionStyle.value = {
-      position: "fixed",
-      left: `${result.x}px`,
-      top: `${result.y}px`,
-      visibility: "visible",
-      zIndex: 100000,
-      maxWidth: `${maxWidth}px`,
+  });
+  // triggerProps
+  watchEffect(() => {
+    triggerProps.value = {
+      "aria-describedby": isOpen.value ? tooltipId : undefined,
     };
-  }
-
-  function isInside(node: EventTarget | null) {
-    if (!node || !(node as Node).nodeType) return false;
-    return !!(triggerRef.value?.contains(node as Node) || overlayRef.value?.contains(node as Node));
-  }
-
-  const forceClose = () => close(true);
-  watch(
-    [isMounted, isOpen, triggerRef, overlayRef],
-    ([mounted, opened, trigger, overlay]) => {
-      stopPositioning();
-      stopPositioning = () => {};
-      if (!mounted || !opened || !trigger || !overlay) return;
-      const doc = trigger.ownerDocument;
-      const win = doc.defaultView;
-      if (!win) return;
-      const state = group();
-      if (state?.close && state.close !== forceClose) state.close();
-      if (state) {
-        state.close = forceClose;
-        state.warmUntil = Infinity;
+  });
+  // tooltipProps
+  watchEffect(() => {
+    const { showArrow, isDisabled, classNames } = toReactive(props);
+    tooltipProps.value = {
+      "data-slot": "base",
+      "data-open": toDataAttr(isOpen.value),
+      "data-arrow": toDataAttr(showArrow),
+      "data-disabled": toDataAttr(isDisabled),
+      "data-placement": placement.value,
+      style: floatingStyles.value,
+      class: slots.value.base({ class: classNames?.base }),
+      id: tooltipId,
+    };
+  });
+  // tooltipContentProps
+  watchEffect(() => {
+    const { showArrow, isDisabled, classNames } = toReactive(props);
+    const tooltipContent = {
+      "data-slot": "content",
+      "data-open": toDataAttr(isOpen.value),
+      "data-arrow": toDataAttr(showArrow),
+      "data-disabled": toDataAttr(isDisabled),
+      "data-placement": placement.value,
+      class: slots.value.content({ class: classNames?.content }),
+    };
+    tooltipContentProps.value = mergeClassProps(tooltipContent, attrs) as any;
+  });
+  // triggerContent
+  watchEffect(() => {
+    triggerContent.value = () => {
+      const vnodes = defaultSlot?.();
+      if (!vnodes || vnodes?.length !== 1) {
+        console.warn("Tooltip must have only one child node. Please, check your code.");
+        return h("span");
+      } else {
+        const [root] = vnodes;
+        if (!isValidVNode(root)) {
+          return h("p", triggerProps.value, vnodes);
+        } else {
+          const [valid] = cloneValidVnode(vnodes, triggerProps.value)!;
+          return valid;
+        }
       }
-      updatePosition();
-      const onKeydown = (event: KeyboardEvent) => {
-        if (event.key === "Escape" && !props.value.isKeyboardDismissDisabled) {
-          event.stopPropagation();
-          dismiss();
-        }
-      };
-      const onOutside = (event: PointerEvent) => {
-        if (!props.value.isDismissable || isInside(event.target)) return;
-        const element = event.target as HTMLElement;
-        if (props.value.shouldCloseOnInteractOutside?.(element) !== false) dismiss();
-      };
-      const onFocusOutside = (event: FocusEvent) => {
-        if (props.value.shouldCloseOnBlur !== false && !isInside(event.target)) {
-          focused = false;
-          close(true);
-        }
-      };
-      doc.addEventListener("keydown", onKeydown, true);
-      doc.addEventListener("pointerdown", onOutside, true);
-      doc.addEventListener("focusin", onFocusOutside, true);
-      doc.addEventListener("scroll", updatePosition, true);
-      win.addEventListener("resize", updatePosition);
-      win.visualViewport?.addEventListener("resize", updatePosition);
-      win.visualViewport?.addEventListener("scroll", updatePosition);
-      const observer =
-        typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(updatePosition);
-      observer?.observe(trigger);
-      observer?.observe(overlay);
-      stopPositioning = () => {
-        observer?.disconnect();
-        doc.removeEventListener("keydown", onKeydown, true);
-        doc.removeEventListener("pointerdown", onOutside, true);
-        doc.removeEventListener("focusin", onFocusOutside, true);
-        doc.removeEventListener("scroll", updatePosition, true);
-        win.removeEventListener("resize", updatePosition);
-        win.visualViewport?.removeEventListener("resize", updatePosition);
-        win.visualViewport?.removeEventListener("scroll", updatePosition);
-        if (state?.close === forceClose) {
-          state.close = undefined;
-          state.warmUntil = Date.now() + 800;
-        }
-      };
-    },
-    { flush: "post" },
-  );
+    };
+  });
+  // content
+  watchEffect(() => {
+    const { as, content: contentProp } = toReactive(props);
+    content.value = () => {
+      return h(as, tooltipContentProps.value, contentSlot?.() || contentProp);
+    };
+  });
 
-  watch(
-    () => [
-      props.value.placement,
-      props.value.offset,
-      props.value.crossOffset,
-      props.value.containerPadding,
-      props.value.shouldFlip,
-      props.value.showArrow,
-      props.value.updatePositionDeps,
-      props.value.content,
-    ],
-    updatePosition,
-    { deep: true, flush: "post" },
-  );
-  watch(
-    () => props.value.isDisabled,
-    (disabled) => {
-      if (!disabled) return;
-      clearTimers();
-      focused = false;
-      if (props.value.isOpen === undefined && internalOpen.value) {
-        internalOpen.value = false;
-        props.value["onUpdate:isOpen"]?.(false);
-        props.value.onOpenChange?.(false);
-        props.value.onClose?.();
-      }
-    },
-  );
-
-  if (getCurrentInstance()) {
-    onMounted(() => {
-      isMounted.value = true;
-    });
-    onScopeDispose(() => {
-      clearTimers();
-      stopPositioning();
-    });
-  }
-
-  const slots = computed(() =>
-    popover({
-      size: props.value.size ?? "md",
-      color: props.value.color,
-      radius: props.value.radius ?? "md",
-      shadow: props.value.shadow ?? "sm",
-      triggerScaleOnOpen: props.value.triggerScaleOnOpen,
-      disableAnimation: props.value.disableAnimation ?? false,
-    }),
-  );
-  const dataProps = computed(() => ({
-    "data-open": isOpen.value || undefined,
-    "data-arrow": props.value.showArrow || undefined,
-    "data-disabled": props.value.isDisabled || undefined,
-    "data-placement": arrowPlacement.value,
-  }));
+  const { as, showArrow, portalContainer, disableAnimation, isDisabled, motionProps } = props;
 
   return {
-    as: computed(() => props.value.as ?? "div"),
-    content: computed(() => props.value.content),
+    triggerProps,
+    tooltipProps,
+    tooltipContentProps,
+    triggerContent,
+    content,
     isOpen,
-    isMounted: computed(() => isMounted.value),
-    placement: computed(() => placement.value),
-    portalContainer: computed(() => props.value.portalContainer ?? "body"),
-    disableAnimation: computed(() => !!props.value.disableAnimation),
-    motionProps: computed(() => ({
-      enterActiveClass: "transition-opacity duration-150 ease-out",
-      enterFromClass: "opacity-0",
-      enterToClass: "opacity-100",
-      leaveActiveClass: "transition-opacity duration-100 ease-in",
-      leaveFromClass: "opacity-100",
-      leaveToClass: "opacity-0",
-      ...props.value.motionProps,
-    })),
-    slots,
-    triggerRef,
-    overlayRef,
-    open,
-    close,
-    updatePosition,
-    positionStyle: computed(() => positionStyle.value),
-    triggerProps: computed(() => ({
-      "aria-describedby": isOpen.value ? id : undefined,
-      onPointerenter: (event: PointerEvent) => {
-        if (event.pointerType === "touch" || props.value.trigger === "focus") return;
-        open();
-      },
-      onPointerleave: () => {
-        dismissed = false;
-        if (!focused) close();
-      },
-      onFocus: (event: FocusEvent) => {
-        if (!(event.target as HTMLElement).matches(":focus-visible")) return;
-        focused = true;
-        dismissed = false;
-        open(true);
-      },
-      onBlur: (event: FocusEvent) => {
-        focused = false;
-        dismissed = false;
-        if (props.value.shouldCloseOnBlur !== false && !isInside(event.relatedTarget)) close(true);
-      },
-      onPointerdown: dismiss,
-      onKeydown: (event: KeyboardEvent) => {
-        if (event.key === "Escape" && !props.value.isKeyboardDismissDisabled) dismiss();
-        else if (event.key === "Enter" || event.key === " ") dismiss();
-      },
-    })),
-    tooltipProps: computed(() => ({
-      ...dataProps.value,
-      id,
-      role: "tooltip",
-      "data-slot": "base",
-      class: slots.value.base({ class: props.value.classNames?.base }),
-      onPointerenter: (event: PointerEvent) => {
-        if (event.pointerType !== "touch") clearTimeout(closeTimer);
-      },
-      onPointerleave: () => {
-        if (!focused) close();
-      },
-    })),
-    tooltipContentProps: computed(() => ({
-      ...dataProps.value,
-      "data-slot": "content",
-      class: slots.value.content({ class: [props.value.classNames?.content, props.value.class] }),
-    })),
+    as,
+    showArrow,
+    portalContainer,
+    placement,
+    disableAnimation,
+    isDisabled,
+    motionProps,
   };
 }

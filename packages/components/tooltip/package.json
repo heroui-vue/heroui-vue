@@ -32,6 +32,7 @@
   },
   "scripts": {
     "dev": "pnpm build:workspace && tsdown -w",
+    "build:fast": "tsdown --minify",
     "build": "pnpm build:workspace && pnpm type:check && tsdown --minify",
     "build:check": "pnpm build:workspace && pnpm type:check && tsdown",
     "build:workspace": "pnpm -w build:shared && pnpm -w build:icon",
@@ -42,11 +43,16 @@
     "@heroui-vue/icon": "workspace:*",
     "@heroui-vue/shared": "workspace:*",
     "@heroui/theme": "catalog:prod",
+    "@vueuse/core": "catalog:prod",
     "unplugin-vue": "catalog:prod",
     "vue": "catalog:prod"
   },
   "peerDependencies": {
     "@heroui/theme": "catalog:prod",
     "vue": "^3.5.0"
+  },
+  "dependencies": {
+    "@floating-ui/vue": "^2.0.1",
+    "motion-v": "^2.13.0"
   }
 }
