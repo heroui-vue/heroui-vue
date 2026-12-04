@@ -3,11 +3,17 @@ import { ref } from "vue";
 import { useTooltip, getTransformOrigins } from "./useTooltip";
 import { motion, LazyMotion, AnimatePresence, domAnimation } from "motion-v";
 import { TRANSITION_VARIANTS } from "@heroui-vue/shared";
-import type { UseTooltipProps, UseTooltipSlot, UndefinedBoolPropKeys } from "./useTooltip";
+import type {
+  UseTooltipProps,
+  UseTooltipSlot,
+  UndefinedBoolPropKeys,
+  UseTooltipEmit,
+} from "./useTooltip";
 import type { KeepUndefinedProps } from "@heroui-vue/shared";
 
 defineOptions({ inheritAttrs: false });
 defineSlots<Record<UseTooltipSlot, any>>();
+const emits = defineEmits<UseTooltipEmit>();
 const props = withDefaults(
   defineProps<KeepUndefinedProps<UseTooltipProps, UndefinedBoolPropKeys>>(),
   {
@@ -19,17 +25,15 @@ const props = withDefaults(
 const triggerRef = ref<HTMLElement | undefined>();
 const tooltipRef = ref<HTMLElement | undefined>();
 
-const {
-  as,
-  isOpen,
-  triggerContent,
-  content,
-  disableAnimation,
-  placement,
-  tooltipProps,
-  motionProps,
-  tooltipContentProps,
-} = useTooltip(props, triggerRef, tooltipRef);
+const { isOpen, triggerContent, content, disableAnimation, placement, tooltipProps, motionProps } =
+  useTooltip(props, triggerRef, tooltipRef, {
+    onOpenChange: (...args) => {
+      emits("openChange", ...args);
+    },
+    onClose: (...args) => {
+      emits("close", ...args);
+    },
+  });
 </script>
 
 <template>

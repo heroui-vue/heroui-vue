@@ -13,7 +13,7 @@ import {
 } from "@heroui-vue/shared";
 import { popover } from "@heroui/theme";
 import type { Placement } from "./useTooltipFloating";
-import type { MaybeRef, Ref, ToRefs, VNode, StyleValue } from "vue";
+import type { MaybeRef, Ref, ToRefs, VNode, StyleValue, EmitsToProps } from "vue";
 import type {} from "@vueuse/core";
 import type { PopoverVariantProps } from "@heroui/theme";
 import type {
@@ -22,6 +22,7 @@ import type {
   DOMProps,
   AriaOverlayProps,
   BaseProps,
+  EventsToEmits,
 } from "@heroui-vue/shared";
 
 // interface TooltipGroup {
@@ -95,6 +96,16 @@ export namespace Return {
   }
 }
 
+type Events = {
+  openChange: [isOpen: boolean];
+  close: [];
+};
+
+// for generating `UseTooltipEmit`
+// oxlint-disable-next-line no-unused-vars
+type TooltipEmit = EventsToEmits<Events>;
+export type UseTooltipEmit = ((e: "openChange", isOpen: boolean) => void) & ((e: "close") => void);
+export type UseTooltipOptions = EmitsToProps<Events>;
 export type UseTooltipProps = Props.Option & Props.Variant;
 export type UseTooltipReturn = Return.Slot &
   Return.Option &
@@ -177,7 +188,9 @@ export function useTooltip(
   originalProps: MaybeRef<UseTooltipProps>,
   triggerRef: Ref<HTMLElement | null | undefined>,
   tooltipRef: Ref<HTMLElement | null | undefined>,
+  options: UseTooltipOptions = {},
 ): ToRefs<UseTooltipReturn> {
+  const { onOpenChange, onClose } = options;
   const props = toRefsWithDefault(toReactive(originalProps || {}), {
     as: "div",
     disableAnimation: false,
@@ -208,6 +221,12 @@ export function useTooltip(
     closeDelay: props.closeDelay.value,
     placement: props.placement.value,
     offset: props.offset.value,
+    onOpenChange: (isOpen) => {
+      onOpenChange?.(isOpen);
+      if (!isOpen) {
+        onClose?.();
+      }
+    },
   });
   const tooltipId = useId();
   const attrs = tryUseAttrs();
