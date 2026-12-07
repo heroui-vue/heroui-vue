@@ -1,4 +1,4 @@
-import { computed, toValue, unref } from "vue";
+import { computed, toValue, unref, watch } from "vue";
 import { useFocus, useElementHover } from "@vueuse/core";
 import { useFloating, offset } from "@floating-ui/vue";
 import { usePopoverState } from "@heroui-vue/shared";
@@ -20,6 +20,7 @@ export interface UseTooltipFloatingOptions extends UsePopoverStateOptions {
   crossOffset?: number;
   hover?: UseElementHoverOptions;
   focus?: UseFocusOptions;
+  isOpen?: MaybeRefOrGetter<boolean | undefined>;
 }
 export interface UseTooltipFloatingReturn extends UseFloatingReturn {
   open: ComputedRef<boolean>;
@@ -35,23 +36,45 @@ function resolveElement(
 
 export function useTooltipFloating(...args: UseTooltipFloatingArgs): UseTooltipFloatingReturn {
   const [target, floating, options] = args;
-  const { trigger, hover, focus } = options ?? {};
+  const {
+    trigger,
+    hover,
+    focus,
+    isOpen: isOpenOption,
+    delay,
+    closeDelay,
+    onOpenChange,
+  } = options ?? {};
 
   const el = computed(() => resolveElement(unref(target)));
-
   const hovered = useElementHover(el, hover);
   const { focused } = useFocus(el, focus);
-  const { isOpen } = usePopoverState(
-    computed(() => {
-      const t = toValue(trigger) ?? "hover";
-      if (t === "focus") {
-        return focused.value;
-      } else {
-        return hovered.value;
-      }
-    }),
-    options,
-  );
+
+  const isControlled = computed(() => {
+    return !(toValue(isOpenOption) == null);
+  });
+  const innerState = computed(() => {
+    const t = toValue(trigger);
+    if (t == null) {
+      return focused.value || hovered.value;
+    }
+    return t === "focus" ? focused.value : hovered.value;
+  });
+  const controlledState = computed(() => {
+    return toValue(isOpenOption) as boolean;
+  });
+
+  watch([innerState, isControlled], ([state, controlled]) => {
+    if (controlled) {
+      onOpenChange?.(state);
+    }
+  });
+
+  const { isOpen } = usePopoverState(isControlled.value ? controlledState : innerState, {
+    ...options,
+    delay: isControlled.value ? 0 : delay,
+    closeDelay: isControlled.value ? 0 : closeDelay,
+  });
   const floatingState = useFloating(target, floating, {
     ...options,
     middleware: [offset(options.offset), ...(toValue(options.middleware) || [])],

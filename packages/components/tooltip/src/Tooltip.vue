@@ -19,6 +19,7 @@ const props = withDefaults(
   {
     shouldFlip: undefined,
     shouldCloseOnBlur: undefined,
+    isOpen: undefined,
   },
 );
 
@@ -39,7 +40,7 @@ const { isOpen, triggerContent, content, disableAnimation, placement, tooltipPro
 <template>
   <component ref="triggerRef" :is="triggerContent"></component>
 
-  <div v-if="disableAnimation && isOpen" ref="tooltipRef">
+  <div v-if="disableAnimation && isOpen" ref="tooltipRef" v-bind="tooltipProps">
     <component :is="content"> </component>
   </div>
 
@@ -57,7 +58,7 @@ const { isOpen, triggerContent, content, disableAnimation, placement, tooltipPro
           exit="exit"
           initial="exit"
           :variants="TRANSITION_VARIANTS.scaleSpring"
-          :motionProps="motionProps"
+          v-bind="motionProps"
           :style="placement && getTransformOrigins(placement)"
         >
           <component :is="content"> </component>

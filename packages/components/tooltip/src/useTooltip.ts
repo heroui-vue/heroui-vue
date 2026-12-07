@@ -24,6 +24,7 @@ import type {
   BaseProps,
   EventsToEmits,
 } from "@heroui-vue/shared";
+import { type MotionProps } from "motion-v";
 
 // interface TooltipGroup {
 //   close?: () => void;
@@ -39,12 +40,12 @@ export namespace Props {
     delay?: number;
     closeDelay?: number;
     trigger?: "focus" | "hover";
-    motionProps?: never;
+    motionProps?: Omit<MotionProps<"div">, "ref">;
     portalContainer?: Element;
     updatePositionDeps?: any[];
     // classNames?: SlotsToClasses<"base" | "arrow" | "content">;
     classNames?: { [key in "base" | "arrow" | "content"]?: string };
-    // isOpen?: boolean;
+    isOpen?: boolean;
     defaultOpen?: boolean;
     showArrow?: boolean;
     offset?: number;
@@ -120,7 +121,7 @@ export type UseTooltipReturn = Return.Slot &
     | "motionProps"
   >;
 export type UseTooltipSlot = "default" | "content";
-export type UndefinedBoolPropKeys = "shouldFlip" | "shouldCloseOnBlur";
+export type UndefinedBoolPropKeys = "shouldFlip" | "shouldCloseOnBlur" | "isOpen";
 
 export const getTransformOrigins = (
   placement: Placement,
@@ -215,6 +216,8 @@ export function useTooltip(
     floatingStyles,
     placement,
   } = useTooltipFloating(triggerRef, tooltipRef, {
+    isOpen: props.isOpen,
+    defaultOpen: props.isOpen?.value,
     trigger: props.trigger,
     isDisabled: props.isDisabled?.value,
     delay: props.delay.value,
@@ -325,6 +328,6 @@ export function useTooltip(
     placement,
     disableAnimation,
     isDisabled,
-    motionProps,
+    motionProps: motionProps as any,
   };
 }

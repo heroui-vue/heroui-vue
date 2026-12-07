@@ -27,9 +27,6 @@ bun add @heroui-vue/tooltip
 > [!NOTE]
 > 如果你使用[全局安装](/zh/guide/installation#全局安装)的方式，可忽略此安装步骤。
 
-> [!NOTE]
-> Tooltip 复用了 HeroUI 的 popover 主题。手动配置 Tailwind CSS 时，请将 `@heroui/theme/dist/components/popover.js` 加入 content 扫描范围。
-
 ## 导入
 
 ::: code-group
@@ -43,8 +40,6 @@ import { Tooltip } from "heroui-vue";
 :::
 
 ## 使用
-
-将提示内容放入 `content` 插槽。默认插槽必须包含且仅包含一个触发元素，其原有属性和事件监听会被保留。
 
 :::sfc
 <script setup>
@@ -61,8 +56,6 @@ import { Button } from "@heroui-vue/button";
 
 ### 带箭头
 
-设置 `showArrow` 可为 Tooltip 添加箭头标记。
-
 :::sfc
 <script setup>
 import { Tooltip } from "@heroui-vue/tooltip";
@@ -70,16 +63,13 @@ import { Button } from "@heroui-vue/button";
 </script>
 
 <template>
-  <Tooltip showArrow>
-    <template #content>带箭头</template>
+  <Tooltip showArrow content="带箭头">
     <Button>悬停查看</Button>
   </Tooltip>
 </template>
 :::
 
 ### 颜色
-
-`color` 设置 Tooltip 的主题色。
 
 :::sfc
 <script setup>
@@ -95,27 +85,7 @@ import { Button } from "@heroui-vue/button";
       :color="color"
     >
       <template #content>{{ color }}</template>
-      <Button className="capitalize" :color="color" variant="flat">{{ color }}</Button>
-    </Tooltip>
-  </div>
-</template>
-:::
-
-### 尺寸
-
-使用 `size` 调整提示内容的字号。
-
-:::sfc
-<script setup>
-import { Tooltip } from "@heroui-vue/tooltip";
-import { Button } from "@heroui-vue/button";
-</script>
-
-<template>
-  <div class="flex flex-wrap gap-4">
-    <Tooltip v-for="size in ['sm', 'md', 'lg']" :key="size" :size="size">
-      <template #content>{{ size }} 提示</template>
-      <Button>{{ size }}</Button>
+      <Button class="capitalize" :color="color" variant="flat">{{ color }}</Button>
     </Tooltip>
   </div>
 </template>
@@ -123,31 +93,36 @@ import { Button } from "@heroui-vue/button";
 
 ### 位置
 
-`placement` 控制 Tooltip 相对触发元素出现的位置。支持全部 12 种位置：`top`、`bottom`、`left`、`right`，以及每一侧的 `-start` / `-end` 变体。
-
 :::sfc
 <script setup>
 import { Tooltip } from "@heroui-vue/tooltip";
 import { Button } from "@heroui-vue/button";
+const placements = [
+  "top-start",
+  "top",
+  "top-end",
+  "bottom-start",
+  "bottom",
+  "bottom-end",
+  "left-start",
+  "left",
+  "left-end",
+  "right-start",
+  "right",
+  "right-end",
+];
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-4">
-    <Tooltip placement="top">
-      <template #content>上方</template>
-      <Button>Top</Button>
-    </Tooltip>
-    <Tooltip placement="bottom">
-      <template #content>下方</template>
-      <Button>Bottom</Button>
-    </Tooltip>
-    <Tooltip placement="left">
-      <template #content>左侧</template>
-      <Button>Left</Button>
-    </Tooltip>
-    <Tooltip placement="right">
-      <template #content>右侧</template>
-      <Button>Right</Button>
+  <div class="flex flex-wrap md:inline-grid md:grid-cols-3 gap-4">
+    <Tooltip
+      v-for="placement in placements"
+      :key="placement"
+      :content="placement"
+      :placement="placement"
+      color="secondary"
+    >
+      <Button class="capitalize" color="secondary" variant="flat"> {{ placement }}</Button>
     </Tooltip>
   </div>
 </template>
@@ -155,7 +130,58 @@ import { Button } from "@heroui-vue/button";
 
 ### 偏移
 
-`offset` 设置触发元素与 Tooltip 之间的距离，`crossOffset` 则沿交叉轴方向移动 Tooltip。
+:::sfc
+<script setup lang="ts">
+import { Tooltip } from "@heroui-vue/tooltip";
+import { Button } from "@heroui-vue/button";
+</script>
+
+<template>
+  <div class="flex gap-2">
+    <Tooltip color="success" content="Tooltip 1">
+      <Button color="success" variant="faded"> Default offset (7) </Button>
+    </Tooltip>
+    <Tooltip color="success" content="Tooltip 2" :offset="15">
+      <Button color="success" variant="faded"> 15 offset </Button>
+    </Tooltip>
+    <Tooltip color="success" content="Tooltip 3" :offset="-7">
+      <Button color="success" variant="faded"> -7 offset </Button>
+    </Tooltip>
+  </div>
+</template>
+
+:::
+
+### 受控
+
+:::sfc
+<script setup lang="ts">
+import { ref } from "vue";
+import { Tooltip } from "@heroui-vue/tooltip";
+import { Button } from "@heroui-vue/button";
+import { Switch } from "@heroui-vue/switch";
+
+const isOpen = ref(false);
+</script>
+
+<template>
+  <div class="flex flex-col gap-2 w-max">
+    <Tooltip content="I am a tooltip" :isOpen="isOpen" @openChange="(open) => (isOpen = open)">
+      <Button>Controlled</Button>
+    </Tooltip>
+    <p class="text-small text-default-500">Open: {{ isOpen }}</p>
+    <Switch v-model="isOpen">控制打开</Switch>
+  </div>
+</template>
+:::
+
+::: tip
+HeroUI Tooltip的受控是不完整的，但你可以在HeroUI Vue中完全控制它，这符合直觉。因此，这部分的文档示例和原版会有差异。
+:::
+
+### 延迟
+
+你可以通过 `delay` 和 `closeDelay` 属性来控制tooltip的开启与关闭延迟。
 
 :::sfc
 <script setup>
@@ -164,22 +190,18 @@ import { Button } from "@heroui-vue/button";
 </script>
 
 <template>
-  <div class="flex flex-wrap gap-4">
-    <Tooltip :offset="16">
-      <template #content>偏移 16</template>
-      <Button>Offset</Button>
+  <div class="flex gap-2">
+    <Tooltip color="warning" content="Tooltip 1" :delay="1000">
+      <Button color="warning" variant="flat"> Delay Open (1000ms) </Button>
     </Tooltip>
-    <Tooltip placement="bottom" :offset="8" :crossOffset="24">
-      <template #content>交叉偏移 24</template>
-      <Button>Cross offset</Button>
+    <Tooltip :closeDelay="2000" color="warning" content="Tooltip 2">
+      <Button color="warning" variant="flat"> Delay Close (2000ms) </Button>
     </Tooltip>
   </div>
 </template>
 :::
 
-### 触发方式
-
-默认在鼠标悬停时打开 Tooltip。设置 `trigger="focus"` 可改为在键盘聚焦时打开。
+将鼠标悬停在第二个按钮上时，tooltip会立即显示。如果先等待一段时间再将鼠标悬停在另一个元素上，则该等待计时会重新开始。
 
 :::sfc
 <script setup>
@@ -188,34 +210,14 @@ import { Button } from "@heroui-vue/button";
 </script>
 
 <template>
-  <div class="flex flex-wrap gap-4">
-    <Tooltip>
-      <template #content>悬停打开</template>
-      <Button>Hover</Button>
+  <div class="flex gap-2">
+    <Tooltip color="primary" content="Tooltip 1" :delay="1000">
+      <Button color="primary" variant="flat"> Hover me (delay 1000ms) </Button>
     </Tooltip>
-    <Tooltip trigger="focus">
-      <template #content>聚焦打开</template>
-      <Button>Focus</Button>
+    <Tooltip color="primary" content="Tooltip 2">
+      <Button color="primary" variant="flat"> Then hover me </Button>
     </Tooltip>
   </div>
-</template>
-:::
-
-### 禁用
-
-设置 `isDisabled` 可阻止 Tooltip 打开。
-
-:::sfc
-<script setup>
-import { Tooltip } from "@heroui-vue/tooltip";
-import { Button } from "@heroui-vue/button";
-</script>
-
-<template>
-  <Tooltip isDisabled>
-    <template #content>你不应该看到这段提示</template>
-    <Button>禁用 Tooltip</Button>
-  </Tooltip>
 </template>
 :::
 
@@ -232,19 +234,17 @@ import { Button } from "@heroui-vue/button";
 <template>
   <Tooltip>
     <template #content>
-      <div class="flex flex-col gap-1">
-        <span class="text-small font-semibold">键盘快捷键</span>
-        <span class="text-tiny text-default-400">按下 ? 打开快捷键面板。</span>
+      <div class="px-1 py-2">
+        <div class="text-small font-bold">自定义内容</div>
+        <div class="text-tiny">这是一个自定义tooltip内容</div>
       </div>
     </template>
-    <Button>快捷键</Button>
+    <Button variant="bordered">Hover me</Button>
   </Tooltip>
 </template>
 :::
 
-### 禁用动画
-
-设置 `disableAnimation` 可在渲染 Tooltip 时跳过进入和退出动画。
+### 自定义Motion
 
 :::sfc
 <script setup>
@@ -253,73 +253,42 @@ import { Button } from "@heroui-vue/button";
 </script>
 
 <template>
-  <Tooltip disableAnimation>
-    <template #content>无动画</template>
-    <Button>立即显示</Button>
+  <Tooltip
+    :closeDelay="0"
+    content="I am a tooltip"
+    :delay="0"
+    :motionProps="{
+      variants: {
+        exit: {
+          opacity: 0,
+          transition: {
+            duration: 0.1,
+            ease: 'easeIn',
+          },
+        },
+        enter: {
+          opacity: 1,
+          transition: {
+            duration: 0.15,
+            ease: 'easeOut',
+          },
+        },
+      },
+    }"
+  >
+    <Button variant="flat">Hover me</Button>
   </Tooltip>
 </template>
 :::
 
 ## 样式插槽
 
-通过 `classNames` 为各个部分添加 Tailwind CSS 类。这里的样式插槽与 Vue 内容插槽不同。
-
-- **base**：Tooltip 的外层容器。
+- **default**：Tooltip 的触发元素。
 - **content**：Tooltip 的内容元素。
-- **arrow**：为箭头元素预留。目前尚未渲染箭头。
-
-### 自定义样式
-
-:::sfc
-<script setup>
-import { Tooltip } from "@heroui-vue/tooltip";
-import { Button } from "@heroui-vue/button";
-import { cn } from "@heroui/theme";
-</script>
-
-<template>
-  <Tooltip
-    :classNames="{
-      base: 'bg-gradient-to-r from-pink-500 to-yellow-500',
-      content: cn('text-white font-semibold shadow-lg'),
-    }"
-  >
-    <template #content>自定义样式</template>
-    <Button>悬停查看</Button>
-  </Tooltip>
-</template>
-:::
-
-### 自定义实现
-
-包中同时导出了 `useTooltip` 和 `UseTooltipProps`，可用于构建自己的组件。将属性与触发元素引用、Tooltip 元素引用一起传入，composable 会返回触发元素和 Tooltip 的属性绑定、触发元素渲染函数、打开状态以及解析后的位置。
-
-```js
-import { ref } from "vue";
-import { useTooltip } from "@heroui-vue/tooltip";
-
-const triggerRef = ref();
-const tooltipRef = ref();
-const { isOpen, triggerContent, tooltipProps, tooltipContentProps } = useTooltip(
-  { placement: "top" },
-  triggerRef,
-  tooltipRef,
-);
-```
 
 ## Data 属性
 
-Tooltip 的 base 元素具有以下属性。
-
-| 属性             | 说明                             |
-| ---------------- | -------------------------------- |
-| `data-slot`      | 始终为 `base`。                  |
-| `data-open`      | Tooltip 打开时存在。             |
-| `data-placement` | 解析后的位置，包含翻转后的结果。 |
-| `data-arrow`     | 设置 `showArrow` 时存在。        |
-| `data-disabled`  | `isDisabled` 为 `true` 时存在。  |
-
-内容元素具有相同的 `data-open`、`data-placement`、`data-arrow`、`data-disabled` 属性，另外还有 `data-slot="content"`。
+请参考源码。
 
 ## 无障碍
 
@@ -327,11 +296,11 @@ Tooltip 的 base 元素具有以下属性。
 - 默认在悬停时打开。如果希望 Tooltip 在键盘聚焦时打开，请使用 `trigger="focus"`。
 - 触发元素应当是可聚焦元素，以便键盘用户能够访问。
 
-:::info
-Escape 关闭、失焦关闭和点击外部关闭虽已在 API 中声明，但目前尚未接入。
-:::
-
 ## API
+
+::: warning
+由AI生成，且未经核实。
+:::
 
 ### Tooltip 属性
 
@@ -353,8 +322,6 @@ Escape 关闭、失焦关闭和点击外部关闭虽已在 API 中声明，但�
 | `disableAnimation` | `boolean`                                                                                     | `false`     | 是否在渲染 Tooltip 时跳过进入和退出动画。          |
 | `classNames`       | `Partial<Record<"base" \| "arrow" \| "content", string>>`                                     | —           | 为各个样式插槽设置自定义类名。                     |
 
-部分 HeroUI 属性虽已声明，但当前实现尚未接入：`isOpen`、`defaultOpen`、`delay`、`closeDelay`、`portalContainer` 和 `updatePositionDeps`。
-
 ### Tooltip 事件
 
 | 名称           | 类型                        | 默认值 | 说明                         |
@@ -362,31 +329,9 @@ Escape 关闭、失焦关闭和点击外部关闭虽已在 API 中声明，但�
 | `onOpenChange` | `(isOpen: boolean) => void` | —      | Tooltip 打开状态改变时调用。 |
 | `onClose`      | `() => void`                | —      | Tooltip 应该关闭时调用。     |
 
-:::warning
-`onOpenChange` 和 `onClose` 虽已声明，但目前尚未触发。
-:::
-
 ### Tooltip 插槽
 
 | 名称      | 说明                                 |
 | --------- | ------------------------------------ |
 | `default` | 触发元素，必须包含且仅包含一个节点。 |
 | `content` | Tooltip 的提示内容。                 |
-
-### Tooltip 类型
-
-```ts
-type TooltipPlacement =
-  | "top"
-  | "bottom"
-  | "left"
-  | "right"
-  | "top-start"
-  | "top-end"
-  | "bottom-start"
-  | "bottom-end"
-  | "left-start"
-  | "left-end"
-  | "right-start"
-  | "right-end";
-```
