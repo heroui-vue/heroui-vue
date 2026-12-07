@@ -5,6 +5,7 @@ import type { ComputedRef, MaybeRef } from "vue";
 export interface UsePopoverStateOptions {
   defaultOpen?: boolean;
   isDisabled?: boolean;
+  allowMultiple?: boolean;
   delay?: number;
   closeDelay?: number;
   onOpenChange?: (isOpen: boolean) => void;
@@ -19,6 +20,7 @@ export interface UsePopoverStateReturn {
 const useSharedPopoverHolder = createGlobalState(() => {
   type Holder = {
     id: symbol;
+    isOpen: boolean;
     closeImmediate: () => void;
   };
   const holder = ref<Holder | undefined>();
@@ -48,24 +50,12 @@ export function usePopoverState(
 
   const {
     isDisabled = false,
+    allowMultiple = false,
     defaultOpen = false,
     delay = 1500,
     closeDelay = 500,
     onOpenChange,
   } = options || {};
-
-  if (isOpen) {
-    watch(toRef(isOpen), (isOpen) => {
-      if (isOpen == null) {
-        return;
-      }
-      if (isOpen) {
-        open();
-      } else {
-        close();
-      }
-    });
-  }
 
   const innerOpen = ref(defaultOpen);
   const openTimer = useTimeoutFn(() => setOpen(true), delay, { immediate: false });
@@ -75,6 +65,12 @@ export function usePopoverState(
   const setOpen = (state: boolean) => {
     if (innerOpen.value !== state) {
       innerOpen.value = state;
+      if (holder.value) {
+        holder.value = {
+          ...holder.value,
+          isOpen: state,
+        };
+      }
       onOpenChange?.(state);
     }
   };
@@ -83,16 +79,17 @@ export function usePopoverState(
     if (isDisabled) {
       return;
     }
-    const { id, closeImmediate } = holder.value || {};
-    if (popoverId !== id) {
+    const { id, closeImmediate, isOpen: globalOpen } = holder.value || {};
+    if (popoverId !== id && !allowMultiple) {
       closeImmediate?.();
       holder.value = {
         id: popoverId,
+        isOpen: false,
         closeImmediate: () => close(true),
       };
     }
     closeTimer.stop();
-    if (immediate || delay <= 0) {
+    if (globalOpen || immediate || delay <= 0) {
       openTimer.stop();
       setOpen(true);
       return;
@@ -115,6 +112,19 @@ export function usePopoverState(
     }
     closeTimer.start();
   };
+
+  if (isOpen) {
+    watch(toRef(isOpen), (isOpen) => {
+      if (isOpen == null) {
+        return;
+      }
+      if (isOpen) {
+        open();
+      } else {
+        close();
+      }
+    });
+  }
 
   return { isOpen: computed(() => innerOpen.value), open, close };
 }
