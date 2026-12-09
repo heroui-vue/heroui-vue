@@ -35,10 +35,6 @@ HeroUI Vue提供了一个站点，和 [Vue Playground](https://play.vuejs.org) �
 
 [在线尝试](https://play.heroui.hotdogc.org/)
 
-::: warning 注意
-HeroUI Vue Playground暂时不可用，它存在一些问题，计划在未来完善它
-:::
-
 ## 贡献
 
 如果你对HeroUI Vue感兴趣，欢迎贡献代码、提出建议或者报告bug。
