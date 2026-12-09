@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build": "pnpm -w build && vite build",
+    "build:fast": "vite build",
     "preview": "vite preview"
   },
   "devDependencies": {
