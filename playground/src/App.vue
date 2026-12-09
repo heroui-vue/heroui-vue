@@ -1,46 +1,18 @@
 <script setup lang="ts">
-import { ref, watch, watchEffect } from "vue";
-import { useDark } from "@vueuse/core";
-import { Repl, ReplProps } from "@vue/repl";
+import { ref, onBeforeMount } from "vue";
+import { useDark, useLocalStorage } from "@vueuse/core";
+import { Repl } from "@vue/repl";
 import Monaco from "@vue/repl/monaco-editor";
 import { Header } from "./components";
 import { useStore } from "./composables";
 
-const loading = ref(false);
+const loading = ref(true);
+const headHTML = ref("");
 const replRef = ref<InstanceType<typeof Repl>>();
 
 const store = useStore();
-
-const AUTO_SAVE_KEY = "auto-save-state";
-function getAutoSaveState() {
-  return JSON.parse(localStorage.getItem(AUTO_SAVE_KEY) || "true");
-}
-function setAutoSaveState(value: boolean) {
-  localStorage.setItem(AUTO_SAVE_KEY, JSON.stringify(value));
-}
-
-const autoSave = ref(getAutoSaveState());
-
-const previewOptions: ReplProps["previewOptions"] = {
-  headHTML: `
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"><\/script>
-    <script src="https://cdn.jsdelivr.net/npm/heroui-vue@0.0.18-beta.1/dist/browser/heroui.iife.js"><\/script>
-    <script src="https://cdn.jsdelivr.net/npm/heroui-vue@0.0.17/dist/index.js"><\/script>
-    <script src="https://cdn.tailwindcss.com"><\/script>
-    <script>
-      tailwind.config = {
-        plugins: [heroui()]
-      }
-    <\/script>
-  `,
-};
-
 const dark = useDark();
-
-const theme = new URLSearchParams(location.search).get("theme");
-if (theme === "dark") {
-  dark.value = true;
-}
+const autoSave = useLocalStorage("auto-save-state", true);
 
 const handleKeydown = (evt: KeyboardEvent) => {
   if ((evt.ctrlKey || evt.metaKey) && evt.code === "KeyS") {
@@ -53,7 +25,25 @@ const refreshPreview = () => {
   replRef.value?.reload();
 };
 
-watch(autoSave, setAutoSaveState);
+function init() {
+  headHTML.value = [
+    `<script src="https://cdn.jsdelivr.net/npm/heroui-vue/dist/browser/heroui.iife.min.js"><\/script>`,
+    `<script src="https://cdn.tailwindcss.com"><\/script>`,
+    "<script>tailwind.config = { plugins: [heroui()] }<\/script>",
+  ].join("\n");
+
+  if (new URLSearchParams(location.search).get("theme") === "dark") {
+    dark.value = true;
+  }
+}
+
+onBeforeMount(() => {
+  try {
+    init();
+  } finally {
+    loading.value = false;
+  }
+});
 </script>
 
 <template>
@@ -65,7 +55,7 @@ watch(autoSave, setAutoSaveState);
       :theme="dark ? 'dark' : 'light'"
       :preview-theme="true"
       :editor="Monaco"
-      :preview-options="previewOptions"
+      :preview-options="{ headHTML }"
       :clear-console="false"
       :store="store"
       @keydown="handleKeydown"
