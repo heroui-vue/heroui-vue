@@ -12,10 +12,9 @@ import welcomeSFCCode from "../template/Welcome.vue?raw";
 export function useStore() {
   const mounted = useMounted();
   if (!mounted) return;
-  console.log(location);
   const defaultImportMap = ref<ImportMap>({
     imports: {
-      "heroui-vue": "https://cdn.jsdelivr.net/npm/heroui-vue@0.0.17/dist/index.js",
+      "heroui-vue": "https://cdn.jsdelivr.net/npm/heroui-vue/dist/index.mjs",
     },
   });
   const { importMap } = useVueImportMap();

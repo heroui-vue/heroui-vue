@@ -35,10 +35,6 @@ HeroUI Vue provides a playground similar to [Vue Playground](https://play.vuejs.
 
 [Try it online](https://play.heroui.hotdogc.org/)
 
-::: warning Notice
-The HeroUI Vue Playground is temporarily unavailable due to some issues. We plan to improve it in the future.
-:::
-
 ## Contributing
 
 If you're interested in HeroUI Vue, contributions, suggestions, and bug reports are welcome.
