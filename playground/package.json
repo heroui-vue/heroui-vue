@@ -11,11 +11,11 @@
     "preview": "vite preview"
   },
   "devDependencies": {
-    "@iconify/vue": "^5.0.0",
+    "@iconify/vue": "^5.0.6",
     "@tailwindcss/vite": "catalog:prod",
     "@types/node": "catalog:prod",
     "@vitejs/plugin-vue": "catalog:prod",
-    "@vue/repl": "^4.6.3",
+    "@vue/repl": "^4.7.2",
     "@vueuse/core": "catalog:prod",
     "heroui-vue": "workspace:*",
     "tailwindcss": "catalog:prod",
