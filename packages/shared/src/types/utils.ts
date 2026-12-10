@@ -48,3 +48,7 @@ export type EventsToEmits<T extends Record<string, any[]>> = UnionToIntersection
 export type EventsToListeners<T extends Record<string, any[]>> = {
   [P in keyof EmitsToProps<T>]: (cb: EmitsToProps<T>[P]) => void;
 };
+
+export type KeepUndefinedProps<T, K extends keyof T> = Omit<T, K> & {
+  [P in K]: undefined;
+};
