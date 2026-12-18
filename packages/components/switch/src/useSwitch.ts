@@ -1,5 +1,5 @@
-import { ref, watchEffect, useId, h } from "vue";
-import { toReactive, useToggle, useElementHover, useMousePressed, useFocus } from "@vueuse/core";
+import { ref, watch, watchEffect, useId, h } from "vue";
+import { toReactive, useElementHover, useMousePressed, useFocus } from "@vueuse/core";
 import { toggle } from "@heroui/theme";
 import {
   toRefsWithDefault,
@@ -172,9 +172,9 @@ export function useSwitch(
   const attrs = tryUseAttrs();
   const { class: className, id } = attrs;
 
-  const [isSelected, toggleState] = useToggle(
-    props.modelValue?.value || props.defaultSelected.value,
-  );
+  const initialSelected =
+    props.modelValue?.value ?? props.isSelected?.value ?? props.defaultSelected.value ?? false;
+  const isSelected = ref<boolean>(Boolean(initialSelected));
   const isDisabled = ref() as Ref<Return.Option["isDisabled"]>;
   const switchSlots = ref() as Ref<Return.Option["slots"]>;
   const baseProps = ref() as Ref<Return.Slot["baseProps"]>;
@@ -190,16 +190,14 @@ export function useSwitch(
   const thumbIconSlot = ref() as Ref<Return.Slot["thumbIcon"]>;
   const labelSlot = ref() as Ref<Return.Slot["label"]>;
 
-  watchEffect(() => {
-    if (inputRef?.value) {
-      const input = inputRef.value as HTMLInputElement;
-      input.addEventListener("change", () => {
-        // This will sync to change the `isSelected` value
-        toggleState();
-        input.focus();
-      });
-    }
-  });
+  watch(
+    () => props.modelValue?.value ?? props.isSelected?.value,
+    (controlledValue) => {
+      if (controlledValue !== undefined) {
+        isSelected.value = controlledValue;
+      }
+    },
+  );
   // isDisabled
   watchEffect(() => {
     const { isDisabled: isDisabledProps, isReadOnly } = toReactive(props);
@@ -258,6 +256,9 @@ export function useSwitch(
     const onInputChange: UseSwitchReturn["inputProps"]["onChange"] = (event: Event) => {
       const target = event.target as HTMLInputElement;
       const checked = target.checked;
+      if (modelValue == null && props.isSelected?.value == null) {
+        isSelected.value = checked;
+      }
       onChange?.(event);
       onValueChange?.(checked);
       onModelValue?.(checked);
