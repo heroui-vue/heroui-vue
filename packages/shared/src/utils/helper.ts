@@ -106,7 +106,7 @@ export function tryUseSlots<T extends string[], R = Record<T[number], Slot | und
   for (const name of slotNames) {
     result[name] = slots?.[name];
   }
-  return result;
+  return slotNames?.length ? result : (slots as R);
 }
 
 /**

@@ -39,6 +39,7 @@
     "@heroui/theme": "catalog:prod",
     "@vue/tsconfig": "catalog:prod",
     "@vueuse/core": "catalog:prod",
-    "vue": "catalog:prod"
+    "vue": "catalog:prod",
+    "motion-v": "catalog:prod"
   }
 }

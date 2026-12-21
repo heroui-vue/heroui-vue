@@ -29,8 +29,9 @@ catalogs:
     "@vueuse/core": ^13.9.0
     tailwindcss: ^4.3.5
     unplugin-vue: ^8
-    vite: ^8.4.1
-    vue: ^3.5.47
+    vite: ^8
+    vue: ^3
+    motion-v: "^2.13.0"
 
 patchedDependencies:
   "@vue/repl": patches/@vue__repl.patch
