@@ -14,7 +14,7 @@ export function useStore() {
   if (!mounted) return;
   const defaultImportMap = ref<ImportMap>({
     imports: {
-      "heroui-vue": "https://cdn.jsdelivr.net/npm/heroui-vue/dist/index.mjs",
+      "heroui-vue": `${location.origin}/heroui-dist/index.mjs`,
     },
   });
   const { importMap } = useVueImportMap();

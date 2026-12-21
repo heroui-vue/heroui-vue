@@ -21,6 +21,7 @@
     "heroui-vue": "workspace:*",
     "tailwindcss": "catalog:prod",
     "vite": "catalog:prod",
+    "vite-plugin-static-copy": "^4.1.1",
     "vue": "catalog:prod"
   }
 }
