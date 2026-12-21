@@ -27,7 +27,7 @@ const refreshPreview = () => {
 
 function init() {
   headHTML.value = [
-    `<script src="https://cdn.jsdelivr.net/npm/heroui-vue/dist/browser/heroui.iife.min.js"><\/script>`,
+    `<script src="${location.origin}/heroui-dist/browser/heroui.iife.js"><\/script>`,
     `<script src="https://cdn.tailwindcss.com"><\/script>`,
     "<script>tailwind.config = { plugins: [heroui()] }<\/script>",
   ].join("\n");
