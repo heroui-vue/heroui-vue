@@ -42,7 +42,7 @@
     "bump:user": "pnpm -C packages/components/user run bump"
   },
   "devDependencies": {
-    "@tsdown/css": "^0.23.2",
+    "@tsdown/css": "^0.23.13",
     "@vue/tsconfig": "^0.9.1",
     "bumpp": "^12.3.0",
     "heroui-vue-create": "workspace:*",
